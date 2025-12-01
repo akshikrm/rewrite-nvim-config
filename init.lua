@@ -21,6 +21,8 @@ vim.opt.completeopt = { "popup", "menuone", "noinsert" }
 vim.go.pumheight = 15
 
 vim.g.mapleader = " "
+vim.opt.wrap = false
+
 
 local highlightGroup = vim.api.nvim_create_augroup("highlight-yank", { clear = true })
 vim.api.nvim_create_autocmd("TextYankPost", {
@@ -30,6 +32,7 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 		vim.highlight.on_yank({ timeout = 80 })
 	end,
 })
+
 
 -- navigation
 vim.keymap.set("n", "<C-h>", "<C-w><C-h>", { desc = "Move focus to the left window" })
@@ -46,7 +49,7 @@ vim.keymap.set("n", "fe", vim.cmd.Ex, { desc = "[F]ile [E]xplorer" })
 -- packages
 require("nvim-surround").setup({})
 require("nvim-treesitter.configs").setup({
-	ensure_installed = { "lua", "vim", "javascript", "json", "go" },
+	ensure_installed = { "lua", "vim", "javascript", "json", "go", "markdown" },
 	highlight = { enable = true },
 	indent = { enable = true },
 })
@@ -127,6 +130,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		local opts = { buffer = ev.buf, silent = true }
 		local keymap = vim.keymap
 
+
 		opts.desc = "Go to definition"
 		keymap.set("n", "gd", vim.lsp.buf.definition, opts)
 
@@ -138,9 +142,6 @@ vim.api.nvim_create_autocmd("LspAttach", {
 
 		opts.desc = "Go to references"
 		keymap.set("n", "gr", vim.lsp.buf.references, opts)
-
-		opts.desc = "Code action"
-		keymap.set({ "n", "v" }, "<leader>ca", vim.lsp.buf.code_action, opts)
 
 		opts.desc = "Rename"
 		keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
@@ -163,4 +164,74 @@ vim.api.nvim_create_autocmd("LspAttach", {
 vim.lsp.enable({
 	"lua_ls",
 	"vtsls",
+})
+
+vim.lsp.config['vtsls'] = {
+	settings = {
+		vtsls = {
+			enableJavascript = true
+		}
+	}
+}
+
+vim.api.nvim_create_autocmd("FileType", {
+	pattern = { "typescript", "typescriptreact", "javascript", "javascriptreact" },
+	callback = function()
+		vim.bo.omnifunc = "v:lua.vim.lsp.omnifunc"
+	end,
+})
+
+local fzf = require("fzf-lua")
+fzf.register_ui_select()
+
+vim.keymap.set("n", "<leader>af", function()
+	fzf.files()
+end, { desc = "List all files" })
+
+vim.keymap.set("n", "<leader>g", function()
+	fzf.git_files()
+end, { desc = "List Git files" })
+
+vim.keymap.set("n", "<leader>b", function()
+	fzf.buffers()
+end, { desc = "List all buffers" })
+
+vim.keymap.set("n", "<leader>s", function()
+	fzf.live_grep()
+end, { desc = "Live grep" })
+
+vim.keymap.set("n", "<leader>ca", function()
+	fzf.lsp_code_actions()
+end, { desc = "Code Actions" })
+
+
+vim.g.vimwiki_list = {
+	{
+		path = '~/Notes',
+		syntax = 'markdown',
+		ext = '.md',
+	}
+}
+
+vim.g.vimwiki_global_ext = 0
+vim.g.vimwiki_markdown_header_style = 1
+
+
+vim.api.nvim_create_autocmd("VimEnter", {
+	once = true,
+	callback = function()
+		local ok, blink = pcall(require, "blink.cmp")
+		if not ok then
+			print("blink.cmp: failed to load")
+			return
+		end
+		blink.setup({
+			fuzzy = {
+				implementation = "lua"
+			},
+			sources = {
+				default = { "lsp", "path", "buffer" }
+			},
+		})
+	end,
 })
