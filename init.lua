@@ -143,11 +143,13 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		opts.desc = "Go to references"
 		keymap.set("n", "gr", vim.lsp.buf.references, opts)
 
+
 		opts.desc = "Rename"
 		keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
 
 		opts.desc = "Diagnostics"
 		keymap.set("n", "<leader>ed", vim.diagnostic.open_float, opts)
+
 
 		opts.desc = "Hover"
 		keymap.set("n", "K", vim.lsp.buf.hover, opts)
@@ -183,12 +185,25 @@ vim.api.nvim_create_autocmd("FileType", {
 
 local fzf = require("fzf-lua")
 fzf.register_ui_select()
+fzf.setup({
+	winopts = {
+		border = "rounded",
+		height = 0.7,
+		width = 0.8,
+		col = 0.5,
+		row = 0.4
+	},
+	fzf_opts = {
+		["--layout"] = "default", -- prompt bottom
+		["--info"] = "inline",
+	}
+})
 
 vim.keymap.set("n", "<leader>af", function()
 	fzf.files()
 end, { desc = "List all files" })
 
-vim.keymap.set("n", "<leader>g", function()
+vim.keymap.set("n", "<leader>ff", function()
 	fzf.git_files()
 end, { desc = "List Git files" })
 
@@ -196,7 +211,7 @@ vim.keymap.set("n", "<leader>b", function()
 	fzf.buffers()
 end, { desc = "List all buffers" })
 
-vim.keymap.set("n", "<leader>s", function()
+vim.keymap.set("n", "<leader>/", function()
 	fzf.live_grep()
 end, { desc = "Live grep" })
 
@@ -204,6 +219,31 @@ vim.keymap.set("n", "<leader>ca", function()
 	fzf.lsp_code_actions()
 end, { desc = "Code Actions" })
 
+vim.keymap.set("n", "<leader>r", function()
+	fzf.lsp_references()
+end, { desc = "Code Actions" })
+
+
+vim.keymap.set("n", "<leader>s", function()
+	fzf.lsp_document_symbols()
+end, { desc = "Code Actions" })
+
+
+vim.keymap.set("n", "<leader>cw", function()
+	fzf.grep_cword()
+end, { desc = "Code Actions" })
+
+vim.keymap.set("n", "<leader>ql", function()
+	fzf.quickfix()
+end, { desc = "Code Actions" })
+
+vim.keymap.set("n", "<leader>d", function()
+	fzf.lsp_document_diagnostics()
+end, { desc = "Code Actions" })
+
+vim.keymap.set("n", "<leader>k", function()
+	fzf.keymaps()
+end, { desc = "Code Actions" })
 
 vim.g.vimwiki_list = {
 	{
