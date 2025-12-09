@@ -140,16 +140,11 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		opts.desc = "Go to implementation"
 		keymap.set("n", "gi", vim.lsp.buf.implementation, opts)
 
-		opts.desc = "Go to references"
-		keymap.set("n", "gr", vim.lsp.buf.references, opts)
-
-
 		opts.desc = "Rename"
 		keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
 
 		opts.desc = "Diagnostics"
 		keymap.set("n", "<leader>ed", vim.diagnostic.open_float, opts)
-
 
 		opts.desc = "Hover"
 		keymap.set("n", "K", vim.lsp.buf.hover, opts)
@@ -221,29 +216,37 @@ end, { desc = "Code Actions" })
 
 vim.keymap.set("n", "<leader>r", function()
 	fzf.lsp_references()
-end, { desc = "Code Actions" })
+end, { desc = "Rename" })
 
 
-vim.keymap.set("n", "<leader>s", function()
+vim.keymap.set("n", "<leader>ds", function()
 	fzf.lsp_document_symbols()
-end, { desc = "Code Actions" })
+end, { desc = "Document Symbols" })
 
 
-vim.keymap.set("n", "<leader>cw", function()
+vim.keymap.set("n", "<leader>W", function()
 	fzf.grep_cword()
-end, { desc = "Code Actions" })
+end, { desc = "Code Word" })
 
 vim.keymap.set("n", "<leader>ql", function()
 	fzf.quickfix()
-end, { desc = "Code Actions" })
+end, { desc = "Quickfix List" })
 
-vim.keymap.set("n", "<leader>d", function()
+vim.keymap.set("n", "<leader>cd", function()
 	fzf.lsp_document_diagnostics()
-end, { desc = "Code Actions" })
+end, { desc = "Code Diagnostics" })
 
 vim.keymap.set("n", "<leader>k", function()
 	fzf.keymaps()
-end, { desc = "Code Actions" })
+end, { desc = "keymaps" })
+
+vim.keymap.set("n", "<leader>s", function()
+	fzf.spell_suggest()
+end, { desc = "Spell check" })
+
+vim.keymap.set("n", "<leader>ch", function()
+	fzf.command_history()
+end, { desc = "Command History" })
 
 vim.g.vimwiki_list = {
 	{
@@ -255,7 +258,6 @@ vim.g.vimwiki_list = {
 
 vim.g.vimwiki_global_ext = 0
 vim.g.vimwiki_markdown_header_style = 1
-
 
 vim.api.nvim_create_autocmd("VimEnter", {
 	once = true,
